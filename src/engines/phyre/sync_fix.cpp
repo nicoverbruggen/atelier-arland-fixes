@@ -2729,6 +2729,20 @@ HRESULT tryCpuCopy(
   if (!getResourceInfo(pSrcResource, &srcInfo))
     return E_INVALIDARG;
 
+  // Steam's D3D11 screenshot path copies the swap-chain backbuffer to staging.
+  // A draw can change it while it stays bound, before the next shadow refresh.
+  // Use the GPU copy so repeated captures see the draw after the last clear.
+  if (srcInfo.BindFlags & D3D11_BIND_RENDER_TARGET) {
+    IDXGIResource* resource = nullptr;
+    if (SUCCEEDED(pSrcResource->QueryInterface(IID_PPV_ARGS(&resource)))) {
+      DXGI_USAGE usage = 0;
+      HRESULT hr = resource->GetUsage(&usage);
+      resource->Release();
+      if (SUCCEEDED(hr) && (usage & DXGI_USAGE_BACK_BUFFER))
+        return E_NOTIMPL;
+    }
+  }
+
   /* A format the size table cannot answer for (block-compressed, or a gap in
    * the table) would run the texel loop below at the wrong row size and the
    * wrong row count. Fail before either resource is mapped and before a shadow
