@@ -2729,9 +2729,6 @@ HRESULT tryCpuCopy(
   if (!getResourceInfo(pSrcResource, &srcInfo))
     return E_INVALIDARG;
 
-  // Steam's D3D11 screenshot path copies the swap-chain backbuffer to staging.
-  // A draw can change it while it stays bound, before the next shadow refresh.
-  // Use the GPU copy so repeated captures see the draw after the last clear.
   if (srcInfo.BindFlags & D3D11_BIND_RENDER_TARGET) {
     IDXGIResource* resource = nullptr;
     if (SUCCEEDED(pSrcResource->QueryInterface(IID_PPV_ARGS(&resource)))) {

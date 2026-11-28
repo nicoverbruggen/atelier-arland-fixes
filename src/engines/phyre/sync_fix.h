@@ -14,6 +14,12 @@
 // allocation failure and verifies that the next bind creates and reuses the
 // twin view. While creation keeps failing, the receiver uses the original map;
 // recovery does not make that temporary producer/consumer mismatch disappear.
+//
+// Steam's D3D11 screenshot path copies the swap-chain backbuffer to staging.
+// While the backbuffer stays bound, its staging shadow sees clears but can
+// miss later draws. In a two-capture Proton test, the shadow returned black
+// after a green draw. Using the GPU copy for backbuffer readbacks matched
+// all 1,024 pixels of the reference image on both captures.
 
 #include <d3d11.h>
 
