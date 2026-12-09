@@ -51,7 +51,7 @@ struct PagePatchFailure {
   size_t index = 0;
 };
 
-// Transactionally replaces up to five verified byte ranges with NOPs. The
+// Transactionally replaces up to five verified byte ranges with NOPs or a supplied byte sequence. The
 // Win32 calls are constructor-injected so the exact production state machine
 // can be attacked by the permanent failure harness without patching code.
 class PagePatchTransaction {
@@ -73,6 +73,18 @@ public:
   PagePatchTransaction& operator=(const PagePatchTransaction&) = delete;
 
   bool applyNops(const PagePatch* patches, size_t count) {
+    return apply(patches, count, nullptr);
+  }
+
+  template<size_t N>
+  bool replace(BYTE* address, const std::array<BYTE, N>& original,
+               const std::array<BYTE, N>& replacement) {
+    const PagePatch patch{address, original.data(), N};
+    return apply(&patch, 1, replacement.data());
+  }
+
+private:
+  bool apply(const PagePatch* patches, size_t count, const BYTE* replacement) {
     if (!patches || !protect_ || !flush_ || count > patches_.size()) {
       failure_ = { PagePatchStage::Capacity, count };
       return false;
@@ -94,12 +106,15 @@ public:
       }
       protections_[i] = previous;
       applied_ = i + 1;
-      std::memset(patches_[i].address, 0x90, patches_[i].size);
+      if (replacement)
+        std::memcpy(patches_[i].address, replacement, patches_[i].size);
+      else
+        std::memset(patches_[i].address, 0x90, patches_[i].size);
       const bool flushed = flush_(GetCurrentProcess(), patches_[i].address,
                                   patches_[i].size) != FALSE;
       bool verified = true;
       for (size_t j = 0; j < patches_[i].size; ++j)
-        verified = verified && patches_[i].address[j] == 0x90;
+        verified = verified && patches_[i].address[j] == (replacement ? replacement[j] : 0x90);
       DWORD ignored = 0;
       const bool protectionRestored = protect_(
         patches_[i].address, patches_[i].size, previous, &ignored) != FALSE;
@@ -117,6 +132,7 @@ public:
     return true;
   }
 
+public:
   bool rollback() {
     if (committed_)
       return false;

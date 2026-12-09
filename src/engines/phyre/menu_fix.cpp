@@ -25,6 +25,7 @@
 #include "item_guard.h"
 #include "stream_lifetime_fix.h"
 #include "shop_fix.h"
+#include "model_clone_fix.h"
 #include "field_collision_fix.h"
 #include "fast_save_menu.h"
 #include "logo_skip.h"
@@ -2992,6 +2993,7 @@ void detectAndInstallGameHooks() {
     atfix::installItemGuard(gameBase, game);
     atfix::installStreamLifetimeFix(gameBase, game);
     atfix::installShopFix(gameBase, game);
+    atfix::installModelCloneFix(gameBase, game);
     atfix::installFieldCollisionFix(gameBase, game);
     atfix::installSaveMenuFix(gameBase, game);
     atfix::installLogoSkip(gameBase, game);

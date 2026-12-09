@@ -103,6 +103,7 @@ else
     'src/engines/phyre/item_guard.cpp',
     'src/engines/phyre/stream_lifetime_fix.cpp',
     'src/engines/phyre/shop_fix.cpp',
+    'src/engines/phyre/model_clone_fix.cpp',
     'src/engines/phyre/field_collision_fix.cpp',
     'src/engines/phyre/fast_save_menu.cpp',
     'src/engines/phyre/logo_skip.cpp',
